@@ -1,0 +1,22 @@
+\begin{figure}[!t]
+\small
+\hrule\smallskip
+\textbf{\lang{Algorithm 1. Optimize a placement in priority order}{算法 1. 按目标优先级求解洒水器布局}}\par
+\smallskip\hrule\smallskip
+\begin{tabular}{@{}r@{\quad}l@{}}
+1 & \lang{Form the legal choices and their footprints.}{生成候选设备和可施用土壤的位置。}\\
+2 & \lang{Build the packing or union model $\mathcal P$.}{按重叠规则建立打包模型或并集模型 $\mathcal P$。}\\
+3 & \lang{Order the linear objectives $\mathbf{c}_1,\ldots,\mathbf{c}_h$ by~\eqref{eq:policy}.}{按式~\eqref{eq:policy} 排列线性目标 $\mathbf{c}_1,\ldots,\mathbf{c}_h$。}\\
+4 & \textbf{\lang{for}{循环}} $j=1,\ldots,h$\\
+5 & \quad $(X,\lambda)\gets\mathrm{LP}(\mathcal P,\mathbf{c}_j)$\\
+6 & \quad \textbf{\lang{if}{若}} $\max_i|X_i-\mathrm{round}(X_i)|>10^{-7}$\\
+7 & \qquad $X\gets\mathrm{MIP}(\mathcal P,\mathbf{c}_j,\{0,1\})$\\
+8 & \quad \lang{Check the selected columns against earlier scores.}{根据所选各列复核此前各项目标值。}\\
+9 & \quad $f_j\gets \mathbf{c}_j^\top X$ \lang{on the binary solution}{（按所选各列求和）}\\
+10 & \quad \lang{Verify $f_j$ using $\lambda$, splitting if needed.}{依据对偶解 $\lambda$ 验证 $f_j$，必要时分支验证。}\\
+11 & \quad $\mathcal P\gets\mathcal P\cap\{X:\mathbf{c}_j^\top X=f_j\}$\\
+12 & \lang{Use all bounds to find eligible choices and required tiles.}{用各阶段的界筛选候选，确定必须覆盖的格子。}\\
+13 & \lang{Search these choices for maximum $A$ and count ties.}{搜索满足全部等式的布局，求最大 $A$ 并统计并列解。}\\
+\end{tabular}
+\smallskip\hrule
+\end{figure}

@@ -1,0 +1,18 @@
+\begin{table}[!t]\centering
+\caption{\lang{Disjoint footprints with pressure and no soil. The last two columns apply the dual tests cumulatively. Every stage starts with all 3,836 candidates.}{允许加压、禁止重叠且不用土壤时的求解过程。各阶段均使用 3836 个候选。末两列是搜索对齐数前依次应用各阶段筛选条件的结果。}}\label{tab:trace}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcrcrr@{}}
+\toprule
+\lang{Priority}{优先项} & \lang{Max.}{最大化} & \lang{Opt.}{最优值} & \lang{Solver}{方法} & \lang{Eligible}{剩余候选} & \lang{Required tiles}{必须覆盖的格数}\\
+\midrule
+\lang{Count}{台数} & $B$ & 762 & LP & 1297 & 773\\
+ & $-m$ & $-24$ & LP & 576 & 795\\
+ & $-L$ & $-302$ & LP & 308 & 803\\
+\midrule
+\lang{Cost}{成本} & $B$ & 762 & LP & 1297 & 773\\
+ & $-K$ & $-171$ & MIP & 540 & 780\\
+ & $-m$ & $-28$ & LP & 347 & 788\\
+ & $-L$ & $-242$ & LP & 271 & 792\\
+\bottomrule
+\end{tabular*}
+\end{table}

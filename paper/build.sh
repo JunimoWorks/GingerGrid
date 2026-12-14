@@ -7,6 +7,7 @@ case "${1:-all}" in
   en|zh) targets=("$1") ;;
   *) echo 'Usage: ./build.sh [all|en|zh]' >&2; exit 2 ;;
 esac
+if (( $# > 1 )); then echo 'Usage: ./build.sh [all|en|zh]' >&2; exit 2; fi
 for app in xelatex bibtex; do
   command -v "$app" >/dev/null || { echo "Missing $app. See README.md." >&2; exit 1; }
 done

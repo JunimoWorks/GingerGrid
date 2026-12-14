@@ -1,11 +1,11 @@
 \begin{table}[!t]\centering
-\caption{\lang{Nonoverlapping layouts on the main field. Each entry gives watered crops, device count, and wasted sprays.}{主田零重叠布局比较。每项依次给出自动浇水作物格数、设备数与浪费量。}}\label{tab:bench}
+\caption{\lang{Nonoverlapping layouts on the main field. Each entry gives watered crops, device count, and wasted sprays.}{主农田禁止重叠时的布局比较。各项依次为浇灌格数、洒水器台数和喷水浪费次数。}}\label{tab:bench}
 \footnotesize
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
 \lang{Method}{方法} & \lang{Standard}{普通三型} & \lang{With pressure}{允许加压}\\\midrule
 \lang{Best lattice}{最佳规则网格} &735 / 43 / 297&748 / 27 / 548\\
-\lang{Lattice + greedy fill}{规则网格加贪心补边}&744 / 45 / 288&761 / 26 / 423\\
+\lang{Lattice + greedy fill}{规则网格上补放设备}&744 / 45 / 288&761 / 26 / 423\\
 \lang{Exact packing}{最优布局}&\textbf{749 / 43 / 251}&\textbf{762 / 24 / 302}\\
 \bottomrule
 \end{tabular*}

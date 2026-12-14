@@ -1,0 +1,42 @@
+\section{Experimental Evaluation}\label{sec:exp}
+\subsection{Baselines and field boundaries}
+We used C++17 and HiGHS 1.12.0~\cite{highs,solver} on Linux x86-64 with one thread and random seed zero. To measure the benefit of adapting placements to the boundary, we compared two regular layouts.
+
+The first uses only the largest sprinkler type. For a square footprint of side $s$, we tested all $s^2$ translations of a lattice of pitch $s$ and retained legal centers watering at least one crop. The second starts from each translation and adds compatible devices in decreasing order of individual crop count. Ties favor smaller waste, row, column and spray capacity, in that order. For both methods we select the best translation by crop count, device count and waste in priority order.
+\input{tables/bench}
+\input{tables/sensitivity}
+
+With pressure, the best regular lattice waters 748 crops. Adding devices greedily increases this to 761. The optimized placement waters 762 crops with two fewer sprinklers than the greedy layout (Table~\ref{tab:bench}). Restricting centers to farmland reduces the optimum to 753 (Table~\ref{tab:sites}). The difference of nine crops quantifies the benefit of legal sites outside the field.
+
+Adding eight bridge sites to the relaxed land boundary does not change crop count, device count or waste with pressure. The extended region contains 877 tillable tiles, excluding two unresolved tiles near the suspension bridge. We use these boundary changes to assess sensitivity to the terrain.
+
+\subsection{Minimizing device count versus cost}
+\input{tables/cost}
+The three blocks of Table~\ref{tab:cost} consider three types without overlap, four types without overlap and four types with overlap. Of the placements satisfying earlier objectives, $n_L$ attain minimum waste and $n_A$ of those attain maximum alignment.
+
+At 762 crops with disjoint footprints, minimizing count requires 21 nozzles in the final placement. Prioritizing cost uses only 18. Device count rises from 24 to 28, cost falls from 178 to 171 points and waste falls from 302 to 242 sprays. Two cost-optimal placements align 26 pairs. Their only difference is the position of a quality sprinkler at $(98,41)$ or $(99,41)$.
+
+With overlap, we maximize crop count before minimizing repeated coverage. Figure~\ref{fig:union} grows 763 crops with 50 repeated incidences. Table~\ref{tab:dual} bounds $-O$ by $-50$, so growing this extra crop requires at least 50 repeated incidences.
+
+\subsection{Effect of Deluxe Retaining Soil}
+\input{tables/soil}
+In Table~\ref{tab:coords}, devices occupy 15 tillable tiles and water all other farmland. Applying soil without moving devices cannot increase the crop count. Rearranging the sprinklers reduces the number of centers on farmland to 14. The devices then water 760 crops and soil retains moisture on three more tiles, as in Fig.~\ref{fig:soil}.
+\fig{soil}{A 763-crop placement costing 199 points. The inset marks the three treated tiles in the southwest with S. The cross denotes a basic sprinkler. Other symbols follow Fig.~\ref{fig:layout}.}{}
+
+By Theorem~\ref{thm:soil}, raising the limit to five doses still excludes a 764th crop without overlap, but it reduces the required device count. With pressure and count priority, three and five doses require 25 and 24 devices, respectively (Table~\ref{tab:soil}). Among 100 and 150 minimum-waste placements at those counts, two and three respectively attain the maximum of 43 aligned pairs.
+
+Both limits yield the same two minimum-cost layouts. Each uses 18 pressurized and three ordinary iridium sprinklers, six quality sprinklers and one basic sprinkler. Soil at $(60,64)$, $(59,65)$ and $(60,65)$ brings the cost to $169+30=199$ points. For both limits the numerator for $-K$ is $-1989999877$, proving $K\ge199$ by~\eqref{eq:floor}.
+
+With overlap and crop priority, either limit permits 764 crops. The minimum repeated coverage is 74 incidences for three doses and 38 for five. The respective minimum device counts at these values are 27 and 28.
+
+\subsection{LP relaxations and integer solutions}
+We tested 24 combinations of nozzle availability, overlap, cost priority and three soil limits. Ten boundary variants, four site exclusions and two alternative nozzle costs bring the total to 40 instances and 146 linear stages. LP returned integral solutions in 99 stages and the remaining 47 invoked MIP. In eight of these 47 the LP and MIP objectives differed by less than $10^{-6}$. In 23 instances LP solved all stages before alignment without branching.
+
+For example, with pressure, overlap, $N=5$ and count priority, the LP crop bound is $764\frac13$ and the integer optimum is 764. At $B=764$ the LP permits 31 repeated incidences but the integer minimum is 38. Rounding the LP objective cannot determine the minimum here. Fixing $O=38$ gives a minimum of 28 devices. Finally $C+r=1117$ and $L=1117-764=353$. Of four minimum-waste layouts, two attain the maximum of 27 aligned pairs.
+
+Integer arithmetic verified all 146 stage optima. An independent Python enumeration reproduced the C++ alignment distributions in every instance.
+
+\section{Conclusion}
+With pressure nozzles, disjoint footprints and no soil, 24 sprinklers can water 762 of 777 tiles. Signed tile weights prove both optima. Of 189 placements attaining both bounds, three minimize waste and one of these maximizes alignment.
+
+A 763rd crop requires at least 50 repeated incidences without soil or three soil doses without overlap. Raising the limit from three to five doses reduces the minimum sprinkler count from 25 to 24. The minimum cost remains 199 points.

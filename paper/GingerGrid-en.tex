@@ -7,10 +7,10 @@
 \suppressfloats[t]
 
 \begin{abstract}
-Sprinklers along a field boundary can irrigate crops without occupying tillable land. We formulate placement on Ginger Island as a set packing problem with separate sets for legal sites and tillable tiles. Signed tile weights reduce 3,836 candidates to 67 and prove that sprinklers with disjoint footprints can irrigate at most 762 of 777 tiles without retaining soil. With pressure nozzles available, this yield requires at least 24 sprinklers. Of 189 layouts attaining both bounds, three minimize waste at 302 sprays. Only one aligns 47 pairs of the same type. Minimizing cost before count reduces the cost from 178 to 171 points using 28 devices. Reaching 763 crops without overlap requires at least three doses of Deluxe Retaining Soil, or five doses with only 24 sprinklers.
+A sprinkler placed on farmland displaces a crop, whereas a sprinkler outside the field can provide water without occupying a tillable tile. We distinguish these two sets of sites on Ginger Island in \emph{Stardew Valley} and formulate a lexicographic integer program. We optimize linear objectives in order and use dual bounds to restrict a search for the largest number of same-type pairs sharing a row or column. With pressure nozzles, disjoint footprints and no retaining soil, at most 762 of 777 tillable tiles can grow crops. This requires at least 24 sprinklers. An independent proof using signed tile weights and exact cover identifies 189 placements attaining both bounds. Three minimize waste at 302 unused sprays. Of these, only one aligns 47 pairs. Growing one additional crop without soil requires at least 50 repeated coverage incidences. With disjoint footprints, it requires at least three soil doses, or five if at most 24 sprinklers are available.
 \end{abstract}
 \begin{IEEEkeywords}
-sprinkler placement, set packing, integer programming, exact cover, optimality certificates
+sprinkler placement, set packing, integer programming, exact cover, proof of optimality
 \end{IEEEkeywords}
 
 \section{Introduction}
@@ -21,18 +21,19 @@ Ginger Island supports year-round cultivation of ancient fruit and starfruit~\ci
 eveonemoon~\cite{eve} proposed a layout that irrigates 741 crops with 33 iridium, ten quality and one basic sprinkler. This layout requires 44 devices and leaves room to increase the planted area. 箱子 -u-~\cite{box} obtained 762 crop tiles with 12 pressurized iridium sprinklers and seven ordinary iridium sprinklers. The layout also requires 85 doses of Deluxe Retaining Soil. Gathering this quantity of material makes the layout difficult to implement when players first establish the island farm.
 
 \fig{layout}{Optimal placement on the main field. Green denotes tillable land and pale yellow denotes legal exterior sites. Squares, circles and diamonds mark pressurized iridium, ordinary iridium and quality sprinklers, respectively.}{}
-Sprinkler footprints resemble macros in floorplanning~\cite{murata,adya}. In maximal covering terms~\cite{church}, a selected center can displace a demand point. Disjoint footprints yield a set packing model~\cite{padberg}.
+Requiring disjoint footprints imposes geometric constraints similar to those in macro floorplanning~\cite{murata,adya}. In contrast to the classical maximal covering problem~\cite{church}, a center on farmland removes a potential crop site. Disjoint footprints yield a set packing model~\cite{padberg}.
 
 Our main contributions are as follows.
 \begin{enumerate}
 \item We distinguish legal sites from tillable land and formulate crop displacement, overlap, cost, wasted sprays and row and column alignment in a single integer optimization problem.
-\item We derive crop and device bounds from signed tile weights. Their equality conditions reduce 3,836 candidates to 67, enabling exhaustive enumeration and a proof of uniqueness.
+\item We optimize the linear objectives in order and use their dual bounds to restrict the search for the most aligned placement.
+\item We derive crop and count bounds from signed tile weights and independently prove uniqueness by exact cover.
 \item We quantify how overlap, material prices and soil availability affect placement and prove the minimum number of soil doses required for one additional crop.
 \end{enumerate}
 
 \section{Problem Formulation}
 \subsection{Terrain and device types}
-Let $T$ be the tillable tiles and $P$ the legal sprinkler sites. The main field is the connected crop area east of the river, excluding the west bank and the separate northern plots. The coordinates in Table~\ref{tab:map} increase rightward and downward. Here $|T|=777$, $|P|=1080$ and $T\subset P$.
+Let $T$ be the tillable tiles and $P$ the legal sprinkler sites. The main field is the connected area of tillable land south of the island farmhouse. The coordinates in Table~\ref{tab:map} increase rightward and downward. Here $|T|=777$, $|P|=1080$ and $T\subset P$.
 \input{tables/map}
 
 The game uses distinct planting and placement tests~\cite{source}. We extract the four-connected tillable component containing $(81,56)$ from the terrain data~\cite{planner}. We then consider accessible tiles within three cells of the field, exclude water, bridges and obstacles at the house and forest boundaries, and check the outline against the map~\cite{map}.
@@ -45,7 +46,7 @@ Let $R\subseteq P$ reserve sites for other uses, with $R=\varnothing$ by default
  \{q:\|q-p_a\|_\infty\le\rho_{k_a}\}, &\text{otherwise},
  \end{cases}
 \end{equation}
-where $(\rho_{\mathrm Q},\rho_{\mathrm I},\rho_{\mathrm P})=(1,2,3)$. Each device sprays $c_a=|F_a|-1$ tiles (Fig.~\ref{fig:shapes}). With $t_q=\bg[q\in T]$, its individual contribution is $b_a=|F_a\cap T|-t_{p_a}$. Retain only $b_a>0$ in $\A$. Removing a device of zero benefit cannot reduce yield or increase overlap.
+Here the two norms give the sum and the maximum of the absolute coordinate differences, respectively, and $(\rho_{\mathrm Q},\rho_{\mathrm I},\rho_{\mathrm P})=(1,2,3)$. Each device sprays $c_a=|F_a|-1$ tiles (Fig.~\ref{fig:shapes}). With $t_q=\bg[q\in T]$, its individual contribution is $b_a=|F_a\cap T|-t_{p_a}$. Retain only $b_a>0$ in $\A$. Removing a device of zero benefit cannot reduce yield or increase overlap.
 
 \subsection{Variables and constraints}
 For $q\in\U=T\cup\bigcup_{a\in\A}F_a$, including off-field tiles, let $d_q=\sum_{a:q\in F_a}x_a$ and $u_q=|\{a:q\in F_a\}|$. Binary variables $x_a$, $y_q$ and $z_q$ select a sprinkler, indicate footprint coverage and select a soil dose, respectively. We require
@@ -65,7 +66,7 @@ Let $m$ count devices, $O$ repeated coverage, $W$ sprinkler-watered crops and $B
  C&=\sum_a c_a x_a,& L&=C-W,\nonumber\\
  K&=\sum_a w_{k_a}x_a+10r,&D&=|T|-B.\label{eq:scores}
 \end{align}
-Three footprints covering one tile contribute two units to $O$. The union counts each irrigated tile once, and $W$ subtracts centers occupying farmland. Type costs default to $(1,2,4,8)$ in Fig.~\ref{fig:shapes} order. The pressurized unit includes both the body and nozzle.
+Three footprints covering one tile contribute two units to $O$. The union counts each irrigated tile once, and $W$ subtracts centers occupying farmland. All sprays beyond the first spray on each crop count as waste, including those outside the field or landing on a device. Integer unit costs $w_k$ for the four types default to $(1,2,4,8)$ in Fig.~\ref{fig:shapes} order. The pressurized unit includes both the body and nozzle.
 
 Let $n_{ik}^{x}=\sum_{a:p_{a,x}=i,k_a=k}x_a$ count devices of type $k$ in column $i$, and define $n_{jk}^{y}$ analogously for row $j$. Each pair of the same type sharing a row or column contributes one unit to the alignment score
 \begin{equation}
@@ -76,149 +77,18 @@ Set $\pi=(O,-B)$ by default and $\pi=(-B,O)$ to prioritize crops with overlap al
 \begin{equation}
  (\pi,m,L,-A)\quad\text{or}\quad(\pi,K,m,L,-A).\label{eq:policy}
 \end{equation}
-Each optimum becomes an equality before the next stage. Cost precedes count in the second policy. Both maximize alignment after minimizing waste. As an empty placement attains $O=0$, the default policy admits the set packing formulation
+Read the objectives from left to right. Each optimum becomes an equality before the next stage. By default we minimize overlap before maximizing the crop count. The alternative reverses those two objectives. After both scores have been fixed, the second policy minimizes cost before count. Both maximize alignment after minimizing waste. As an empty placement attains $O=0$, the default policy admits the set packing formulation
 \begin{equation}
  d_q+z_q\le1,\qquad W=\sum_a b_ax_a.\label{eq:pack}
 \end{equation}
 
-\section{Method and Optimality Proof}
+\section{Placement Algorithm}\label{sec:solve}
 \subsection{Scope}
 We focus on layouts without Deluxe Retaining Soil because its price relative to equipment is difficult to determine. With unlimited supply, treating every tillable tile maximizes crop count. For practical use, we also study limits of three and five doses. Any integer limit $N\ge0$ can accommodate larger stocks later in the game. Each dose costs ten points in our experiments and retains moisture after initial watering~\cite{soil}.
 
-We first consider $N=0$ with all four types, disjoint footprints and no cost objective. Section IV treats other policies.
-\input{tables/coords}
-\begin{theorem}\label{thm:main}
-On the main field in Table~\ref{tab:map}, the unique optimum under these conditions has $(O,B,m,L,A)=(0,762,24,302,47)$.
-\end{theorem}
-Table~\ref{tab:coords} gives 21 pressurized units, two ordinary iridium units and one quality unit. The footprints are disjoint, 15 centers fall in $T$, and the union contains every target. Hence $B=777-15=762$ and $C=21(48)+2(24)+8=1064$. We now bound every competing placement.
-
-\subsection{Signed tile weights}
-Let $S=\{a:x_a=1\}$. For a function $h$ on grid cells, write $h(F)=\sum_{q\in F} h(q)$ and $H=\sum_qh(q)$. Values vanish outside the finite domain of interest. For $j=0$ or $1$, require
-\begin{equation}
- h(q)\le t_q,\qquad h(F_a)\le t_{p_a}+j \quad(a\in\A).
- \label{eq:mark}
-\end{equation}
-\begin{lemma}\label{lem:charge}
-Every disjoint layout satisfies $D+jm\ge H$. Equality requires every selected column to be tight in~\eqref{eq:mark} and every cell with $h(q)<t_q$ to be covered.
-\end{lemma}
-\pf Let $U=\bigcup_{a\in S} F_a$. Disjointness gives the exact slack identity
-\begin{align}
-D+jm-H
- &=\sum_{q\in T\cup\U,\ q\notin U}(t_q-h(q)) \nonumber\\
- &\quad+\sum_{a\in S}(t_{p_a}+j-h(F_a)). \label{eq:slack}
-\end{align}
-Each summand is nonnegative, so equality holds precisely when all vanish. \eproof
-
-\input{tables/marks}
-\fig{marks}{The 17 nonzero weights of $h_0$. The inset resolves two adjacent positive marks and their negative correction. Unmarked cells have weight zero.}{}
-Table~\ref{tab:marks} supplies $h_0$ and $h_1$. Verification consists of summing the signed marks in each of the four translated shapes at each listed center. For each $j$, the largest value of $h_j(F_a)-t_{p_a}$ is $j$. The sums of the weights are $16-1=15$ and $40-1=39$. Consequently
-\begin{equation}
- D\ge15,\qquad D+m\ge39. \label{eq:two}
-\end{equation}
-Hence $B\le762$, and equality forces $m\ge24$. The associated packing dual weights $t_q-h_j(q)$ sum to at least $b_a-j$ on $F_a$.
-
-Any square containing $(59,65)$ and $(60,64)$ also contains $(60,65)$, whose negative weight cancels one positive mark (Fig.~\ref{fig:marks}). A cross centered at $(59,64)$ would miss that correction, but this site is outside $P$. We test crosses using their five actual cells.
-
-To find $h_j$, we set $H$ to the feasible value $D+jm$ and minimize $\sum_q\max(0,-h(q))$ over integral weights satisfying~\eqref{eq:mark}. At fixed $H$ this minimizes the sum of absolute weights.
-
-\subsection{Eliminating slack and enumerating all ties}
-\input{tables/algorithm}
-At $B=762$ and $m=24$, both bounds in~\eqref{eq:two} are equalities. Lemma~\ref{lem:charge} leaves 1,936 columns tight for $h_0$ and 1,170 tight for both. Initially 766 cells must be covered. A mandatory cell may itself contain a device, since coverage here concerns full footprints.
-
-In Algorithm~1, every candidate covering mandatory cell $q$ covers their intersection $I_q$. Hence every cell of $I_q$ is mandatory, and any candidate meeting $I_q$ without covering $q$ conflicts with every possible cover of $q$. Deleting these candidates preserves all completions. The candidate set shrinks and the mandatory set grows until neither changes. After 12 rounds, 67 candidates and 1,060 mandatory cells remain, including cells outside the field.
-
-The remaining problem is generalized exact cover~\cite{knuth}. Each branch selects a different cover of the mandatory cell with fewest options. Disjointness gives each completion exactly one branch. When all mandatory cells are covered, both slack sums vanish. Every surviving candidate satisfies $(h_1-h_0)(F_a)=1$ by subtraction of the two tight inequalities. It therefore contains a mandatory cell, so no further disjoint candidate can be added.
-
-\fig{histogram}{Distribution of total spray capacity among the 189 minimum-count layouts. Three attain the minimum of 1,064.}{}
-\fig{profiles}{The five northern devices in each minimum-waste placement. Squares lie in row 42 and circles in row 43. Numbers inside footprints are column indices. The rightmost values give total alignment.}{}
-Figure~\ref{fig:histogram} counts 189 layouts. Three attain $C=1064$, giving $L_{\min}=1064-762=302$. They share 19 devices below row 43. All three have $\binom32+\binom22+\binom52+2\binom62=44$ horizontal pairs. Layouts A, B and C in Fig.~\ref{fig:profiles} have three, zero and two vertical pairs, respectively. Only A reaches 47 pairs, proving Theorem~\ref{thm:main}. \eproof
-
-\section{Overlap, Soil and Integer Certificates}
-\subsection{A no-soil bound without disjointness}
-Choose $J\subseteq T$ so that no exterior center reaches $J$ and every interior center covers at most one member with its largest footprint. Map each dry or occupied member to itself and each irrigated member to a device watering it. The images are distinct lost crop tiles, proving $B\le|T|-|J|$.
-
-One such set for the largest footprint is
-\begin{equation*}
-\begin{split}
-J=\{&(73,46),(95,46),(88,47),(81,48),\\
- &(72,53),(88,54),(81,55),(95,55),\\
- &(65,56),(72,60),(88,61),(79,62),\\
- &(61,63),(95,63)\}.
-\end{split}
-\end{equation*}
-It gives $B\le763$. The bound is sharp in Fig.~\ref{fig:union}. The signed proof of 762 cannot be transferred to overlapping layouts because a negative cell may be counted more than once.
-
-\fig{union}{A crop-first solution. Hatched cells have repeated coverage. The overlaps are confined to the southwest, although the device grid changes across the field.}{}
-\subsection{Overlap and soil in one formulation}
-For the crop-first option, extend $z_q=0$ off $T$. Use continuous $0\le v_q\le1$ with $v_q\le d_q+z_q$. At most one choice may be centered at a tile, counting a dose as a one-cell choice. The implementation uses
-\begin{align}
- B&=\sum_q t_qv_q-\sum_a t_{p_a}x_a,\nonumber\\
- O'&=\sum_a |F_a|x_a+r-\sum_qv_q.\label{eq:union}
-\end{align}
-Maximizing $B$ saturates every covered target. Minimizing $O'$ then saturates every other covered tile. A dose under a sprinkler could be removed at equal $B$ and strictly smaller $O'$. Thus at the optimum $O'=O$, and the locks preserve exact coverage. With $B$ fixed, minimizing $L$ amounts to minimizing $C+r$. Without soil the crop-first solution gives $(B,O,m,L)=(763,50,25,397)$. Of 42 repeated cells, 34 are covered twice and eight three times.
-
-\subsection{Integer certificates for the linear objectives}
-\input{tables/dual}
-Write a stage as maximizing $c^\top X$ under $MX\le b$, $EX=f$ and $X\ge0$. The equalities fix earlier scores. The budget is a row with upper bound $\min(N,|T|)$. For integer $s>0$, $u\ge0$ and unrestricted signed prices $v$, check
-\begin{equation}
- M^\top u+E^\top v\ge sc,\quad
- c^\top X\le\left\lfloor\frac{b^\top u+f^\top v}{s}\right\rfloor .
- \label{eq:dual}
-\end{equation}
-Multiplication by $X$ proves the bound for integral scores. The union variables admit integral optima by the saturation argument. Matching a feasible score with this bound proves a stage. Induction proves all objectives preceding alignment.
-
-For independent verification~\cite{vipr}, scale LP duals by $10^7$, round to integers and clip negative inequality multipliers to zero. Raising a unit-capacity row price repairs a deficient column without invalidating other columns. We check all inequalities in integer arithmetic. In Table~\ref{tab:dual}, $\lfloor-239999924/10^7\rfloor=-24$ excludes 23 devices.
-
-If necessary, branch on an integer count $g^\top X$ using $g^\top X\le k$ and $-g^\top X\le-k-1$. These branches partition all integer solutions, so the greatest certified leaf bound is valid globally.
-
-\subsection{Exact optimization of alignment}
-For fixed scores let $\delta=b^\top u+f^\top v-sc^\top X$. Then
-\begin{equation*}
-\delta=u^\top(b-MX)+(M^\top u+E^\top v-sc)^\top X .
-\end{equation*}
-All terms are nonnegative. An integer variable whose reduced-cost penalty exceeds $\delta$ must vanish. A row with $u_j>\delta$ must have zero integer slack. Across viable leaves of each split proof, take the union of eligible candidates and the intersection of mandatory conditions. These operations preserve every layout attaining the fixed values.
-
-For each mandatory tile, order the remaining candidates that cover it. Branch on the first selected candidate in that order. Even if footprints overlap, each completion belongs to exactly one branch. Once all mandatory tiles are covered, enumerate subsets of the remaining options and keep those attaining the fixed objectives. Adding a device contributes one pair per earlier device of its type on the same row or column. Each pair is counted exactly once. The largest score thus certifies the alignment optimum. Distinct soil locations define distinct layouts.
-
-\section{Experimental Evaluation}\label{sec:exp}
-\subsection{Baselines and sensitivity}
-We used C++17 and HiGHS 1.12.0~\cite{highs,solver} on Linux x86-64, one thread and seed zero. For a largest side $s$, we tested every shift of a spacing-$s$ lattice of legal positive-gain devices. We then added disjoint devices by decreasing gain, breaking ties by increasing waste, row, column and capacity.
-\input{tables/bench}
-\input{tables/sensitivity}
-Table~\ref{tab:bench} shows that with pressure, exact placement gains one crop over greedy filling and saves two devices. Restricting centers to the field loses nine crops with pressure and twelve without it (Table~\ref{tab:sites}). Adding eight bridge sites to the relaxed map leaves all four-type objectives unchanged. The extended instance uses 877 targets and excludes two unresolved bridge-area tiles.
-
-\subsection{Equipment cost without soil}
-\input{tables/cost}
-Table~\ref{tab:cost} compares standard, four-type disjoint and four-type crop-first layouts. With 762 crops and no overlap, the minimum-count layouts exclude every cost optimum. Reoptimizing cost saves seven points and 60 sprays with four more devices. Two of four minimum-waste layouts align 26 pairs, differing only at $(98,41)$ versus $(99,41)$ for one quality sprinkler.
-
-\subsection{Limited Deluxe Retaining Soil}
-\input{tables/soil}
-With three types, three doses save one device but cannot increase yield (Table~\ref{tab:soil}). With pressure, both limits admit 763 crops without overlap. The minimum counts at $N=3$ and $N=5$ are 25 and 24 devices. Among 100 and 150 minimum-waste layouts, respectively, two and three achieve the maximum of 43 aligned pairs.
-
-Both limits yield the same two cost optima with 18 pressurized, three iridium, six quality and one basic sprinkler. Soil goes at $(60,64),(59,65),(60,65)$. Both numerators for $-K$ are $-1989999877$ at scale $10^7$, proving the minimum of 199. With crop priority, both limits yield 764 crops with 74 and 38 repeated incidences and 27 and 28 devices, respectively.
-
-\fig{soil}{A 199-point layout. The three gold tiles marked S in the inset receive soil. The cross denotes a basic sprinkler. The other symbols follow Fig.~\ref{fig:layout}.}{}
-\subsection{How many doses are necessary?}
-\begin{theorem}
-With four types and disjoint footprints, the maximum crop count is 762 for $0\le N\le2$ and 763 for $3\le N\le9$. At 763 crops, a 24-device layout needs at least five doses. With three types, the minimum to reach 750 crops is four doses.
-\end{theorem}
-\pf For positive limits the packing matrix is fixed. Only the right-hand side of the soil row changes. A certificate computed at $N_0$ with numerator $U$ and soil-row price $\lambda$ gives
-\begin{equation}
- c^\top X\le\left\lfloor
- \frac{U+(N-N_0)\lambda}{10^7}\right\rfloor .\label{eq:limit}
-\end{equation}
-This follows from~\eqref{eq:dual} because the column inequalities are unchanged. Earlier locks must remain fixed. The same formula covers zero by forcing all $z_q$ to zero.
-
-For the four-type crop stage at $N_0=3$, $U=7630000055$ and $\lambda=3022846$. At $N=2$ the numerator drops to $7626977209$, excluding 763. The original 762-crop construction works throughout $[0,2]$. At $N_0=5$, $U=7632857255$ and $\lambda=1428571$. At $N=9$ the numerator is $7638571539$, excluding 764. Figure~\ref{fig:soil} attains 763 throughout $[3,9]$.
-
-Now fix $B=763$ and maximize $-m$. At $N_0=5$, $U=-239999585$ and $\lambda=5000000$. At $N=4$ the rounded bound is $-25$, while Table~\ref{tab:soil} attains 24 devices with five doses. Finally, the three-type crop bound at $N=3$ is 749. The four-dose cost solution in Table~\ref{tab:soil} attains 750, proving necessity and sufficiency. \eproof
-
-Table~\ref{tab:coords} leaves no dry tiles. Reoptimizing the layout reduces the number of centers on farmland from 15 to 14. Figure~\ref{fig:soil} shows 760 irrigated crops and three soil doses.
-
-\subsection{Verification}
-We checked the integer bounds for 146 linear stages across 40 farm experiments. For example, the root bound for cost with three types and $N=5$ permits 207 points. Ten leaf certificates establish a minimum of 208. An independent Python search reproduced the C++ alignment score distribution for every farm instance.
-
-\section{Conclusion}
-At 762 crops, minimum count and minimum waste leave three placements. Alignment selects a unique optimum. The next crop needs at least 50 repeated incidences without soil or three doses without overlap. Raising the limit from three to five doses reduces the minimum count for 763 crops from 25 to 24. The minimum cost remains 199 points.
+\input{sections/solver-en}
+\input{sections/proof-en}
+\input{sections/bounds-en}
+\input{sections/experiments-en}
 \printrefs
 \end{document}

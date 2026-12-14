@@ -1,0 +1,100 @@
+\section{Optimality of the Sprinkler Placements}\label{sec:proof}
+We consider the main field in Table~\ref{tab:map} with pressure nozzles available, no reserved sites and no retaining soil. We first prove the optimum for disjoint footprints, then ask whether overlap can increase the crop count.
+
+\begin{theorem}\label{thm:main}
+For disjoint footprints, maximizing crop count, minimizing sprinkler count, minimizing waste and maximizing alignment, in that order, gives a unique optimum. It waters 762 crops with 24 sprinklers, wastes 302 sprays and aligns 47 pairs of the same type.
+\end{theorem}
+
+\subsection{Maximum crop count with disjoint footprints}
+\input{tables/coords}
+First we show that 762 crops are attainable. Table~\ref{tab:coords} lists the centers in Fig.~\ref{fig:layout}. The three devices in row 42 water 15, 20 and 20 crops. Grouping all devices by center row and adding their contributions gives
+\[
+ 55+21+206+232+227+3+18=762.
+\]
+Nine centers lie outside the field and 15 occupy tillable tiles. All other tillable tiles receive water. Growing one more crop would require reducing the number $D$ of occupied or unwatered tillable tiles to 14 or fewer.
+
+Write $S$ for the selected devices and $V=\bigcup_{a\in S}F_a$. Outside $V$, every tillable tile lacks water. Inside $V$, each center on tillable land displaces one crop. Thus
+\begin{equation}
+ D=\sum_{q\in\U\setminus V}t_q+\sum_{a\in S}t_{p_a}.
+ \label{eq:loss}
+\end{equation}
+
+Assign a weight $h(q)$ to each tile. If the weight of each uncovered tile and the sum of weights within each footprint are bounded by their respective losses, then the total weight bounds $D$ from below. We also consider adding one unit per device to obtain a bound on the sprinkler count.
+
+\begin{lemma}\label{lem:charge}
+Let $j\in\{0,1\}$, $h(F)=\sum_{q\in F}h(q)$ and $H=h(\U)$. If
+\begin{equation}
+ h(q)\le t_q,\qquad h(F_a)\le t_{p_a}+j
+ \quad(q\in\U,\ a\in\A),\label{eq:mark}
+\end{equation}
+then every disjoint placement satisfies $D+jm\ge H$.
+\end{lemma}
+\pf The footprints are disjoint, so every tile weight occurs exactly once. By~\eqref{eq:loss},
+\begin{align}
+D+jm-H
+ &=\sum_{q\in\U\setminus V}\bigl(t_q-h(q)\bigr)\nonumber\\
+ &\quad+\sum_{a\in S}\bigl(t_{p_a}+j-h(F_a)\bigr).
+ \label{eq:slack}
+\end{align}
+Every term is nonnegative by~\eqref{eq:mark}. Equality holds precisely when all tiles with $h(q)<t_q$ are covered and every selected device satisfies $h(F_a)=t_{p_a}+j$.\eproof
+
+\input{tables/marks}
+\fig{marks}{Weights $h_0$ proving $D\ge15$. Blue dots have weight $+1$ and the orange dot has weight $-1$. The inset enlarges three adjacent tiles near the southwest boundary.}{}
+Take $j=0$. The first assignment in Table~\ref{tab:marks} gives weight $+1$ to 16 tiles, $-1$ to one tile and zero elsewhere. Figure~\ref{fig:marks} illustrates why the negative weight helps. Any axis-aligned square containing $(59,65)$ and $(60,64)$ also contains $(60,65)$. Assigning $-1$ to the third tile makes the three contribute only one unit. We check the basic sprinkler separately. The only cross that contains both positive tiles but misses the negative one is centered at $(59,64)$, an illegal site by Table~\ref{tab:map}.
+
+Checking every candidate gives $\max_a\{h_0(F_a)-t_{p_a}\}=0$. Lemma~\ref{lem:charge} therefore gives
+\[
+ D\ge16-1=15,\qquad B\le777-15=762.
+\]
+The placement in Table~\ref{tab:coords} attains the bound.
+
+\subsection{Minimum sprinkler count for 762 crops}
+Counting the 15 centers on farmland alone does not determine how many more sprinklers are needed outside the field. Setting $j=1$ also counts those devices in $D+m$. The second assignment $h_1$ in Table~\ref{tab:marks} has 40 positive and one negative weight. Checking each candidate gives $\max_a\{h_1(F_a)-t_{p_a}\}=1$. By Lemma~\ref{lem:charge},
+\begin{equation}
+ D+m\ge40-1=39.\label{eq:two}
+\end{equation}
+At $B=762$ we have $D=15$, so $m\ge39-15=24$. Table~\ref{tab:coords} uses exactly 24 sprinklers.
+
+To find the weights, we set the desired total to $D+jm$ for a known feasible layout and minimize $\sum_q\max(0,-h(q))$ over integer weights satisfying~\eqref{eq:mark}. The layout supplies a target bound. Verifying the listed weights and inequalities requires no assumption about the optimality of this layout.
+
+\subsection{Minimum waste and uniqueness}
+Section~III fixed minimum waste before searching for alignment. To check that minimum independently, we fix only $B=762$ and $m=24$ and enumerate every disjoint placement satisfying both equalities. We then evaluate waste and alignment for each.
+\input{tables/algorithm}
+
+Both weight assignments must attain equality in~\eqref{eq:slack}. Of the 3,836 candidates, 1,936 satisfy $h_0(F_a)=t_{p_a}$. Of these, 1,170 also satisfy $h_1(F_a)=t_{p_a}+1$. A tile with $h_j(q)<t_q$ for either assignment must be covered. Initially the set $M$ of such tiles contains 766 elements.
+
+Algorithm~2 uses the implications of covering each $q\in M$. Let $D_q$ contain the remaining candidates covering $q$, and let $I_q$ be the intersection of their footprints. Every choice for $q$ covers all of $I_q$. We add $I_q$ to $M$ and remove any candidate intersecting $I_q$ but missing $q$, since it conflicts with every possible cover of $q$. After 12 rounds, 67 candidates remain and 1,060 tiles must be covered, including tiles outside the field.
+
+This is a generalized exact cover problem~\cite{knuth}. Cover every tile in $M$ exactly once and all others at most once. Choose an uncovered mandatory tile with the fewest eligible candidates. Try each candidate and backtrack when none is available. Every feasible layout takes exactly one of these branches, so it can be counted only once.
+
+Once all of $M$ is covered, both assignments attain equality in~\eqref{eq:slack}. No further device can be added. Every surviving candidate satisfies $(h_1-h_0)(F_a)=1$ and hence contains a tile with $h_0(q)<h_1(q)\le t_q$. That tile belongs to $M$, so adding the device would cause overlap. The enumeration is therefore exhaustive.
+\fig{histogram}{All 189 placements with 762 crops and 24 devices, grouped by total spray capacity $C$. The numbers above the bars count placements. Three attain the minimum capacity of 1,064.}{}
+\fig{profiles}{Five northern devices in each minimum-waste placement. Squares are in row 42 and circles in row 43. The labels give column coordinates. The rightmost number is the alignment score for the entire field.}{}
+
+The enumeration gives 189 layouts (Fig.~\ref{fig:histogram}). With $W=762$, minimizing waste is equivalent to minimizing $C$. The minimum capacity is $21\times48+2\times24+8=1064$, so $L_{\min}=1064-762=302$.
+
+The three minimum-waste layouts share 19 devices and differ only at five northern positions (Fig.~\ref{fig:profiles}). Each has $\binom32+\binom22+\binom52+2\binom62=44$ horizontal pairs. A adds vertical pairs in columns 72, 89 and 96. B adds none, and C adds two in columns 86 and 93. Their scores are 47, 44 and 46. Only A attains 47, proving Theorem~\ref{thm:main}.\eproof
+
+\subsection{Maximum crop count with overlap}
+With overlap a tile may belong to several footprints, invalidating the decomposition in~\eqref{eq:slack}. We now show that at least 14 tillable tiles must still be lost.
+
+Select a subset $J$ of tillable tiles, called marked tiles, so that each accounts for a distinct loss. Consider $q=(73,46)$. No device reaches more than three tiles in either direction, so its center must lie in columns 70--76 and rows 43--49 to water $q$. Every legal site in this square lies on farmland by Table~\ref{tab:map}. If $q$ grows a crop, a device watering it must occupy a tillable tile. Otherwise $q$ itself is lost.
+
+More generally, put $P_q=\{p\in P:\|p-q\|_\infty\le3\}$, including $q$ itself. Choose the marked tiles to satisfy
+\begin{equation}
+\begin{aligned}
+ &P_q\subseteq T &&(q\in J),\\
+ &P_q\cap P_{q'}=\varnothing &&(q,q'\in J,\ q\ne q').
+\end{aligned}\label{eq:separated}
+\end{equation}
+The first condition forces at least one loss in each $P_q$. The second keeps these losses distinct. Thus $D\ge|J|$.
+
+\fig{separation}{Fourteen marked tiles (dots) and the $7\times7$ squares in which their irrigating devices must lie. Yellow indicates legal exterior sites and gray marks illegal sites in the inset. The inset enlarges the square centered at $(73,46)$.}{}
+Figure~\ref{fig:separation} uses the following marked tiles.
+\input{tables/targets}
+Table~\ref{tab:map} shows that each marked tile differs from each legal exterior site by at least four rows or four columns. Any two marked tiles differ by at least seven rows or seven columns. Thus the squares contain no legal exterior sites and share no tiles. By~\eqref{eq:separated},
+\[
+ B\le |T|-|J|=777-14=763.
+\]
+Figure~\ref{fig:union} attains this bound. Of 25 sprinklers, 14 occupy farmland and the rest of the field grows 763 crops. Allowing overlap increases the maximum by exactly one crop.
+\fig{union}{A placement watering 763 crops when overlap is allowed. Of 42 shared tiles in the southwest, 34 are covered twice and eight three times, giving $34+2\times8=50$ repeated incidences.}{}

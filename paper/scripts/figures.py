@@ -10,8 +10,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 from audit import MAPS, PLANS, PAPER, BASE,map_layers,load
-import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[2] / 'tools'))
+from marked_tiles import draw as draw_marked_tiles
 from check import shape
 ap=argparse.ArgumentParser(description=__doc__)
 ap.add_argument('--font-dir',type=Path,default=Path('/usr/share/fonts/truetype/liberation'))
@@ -181,3 +180,5 @@ for i,origin in enumerate((21,150)):
         text(X,Y,num,8,bright,True)
     text(origin+39,119,['(a)   IP     L = 36','(b)   LP     L = 32'][i],9,ink,True)
 C.save()
+
+draw_marked_tiles(args.font_dir)

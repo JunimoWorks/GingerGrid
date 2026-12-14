@@ -1,0 +1,69 @@
+\subsection{Generating candidates}
+Algorithm~1 begins with the legal sites. Testing four types at 1,080 sites and discarding 484 combinations that water no crop leaves $1080\times4-484=3836$ candidates.
+\input{tables/solve}
+
+For example, a pressurized sprinkler at $(72,42)$ lies outside the field. Its footprint spans columns 69--75 and rows 39--45. In Table~\ref{tab:map} only rows 43--45 intersect this square, each in five tillable tiles. This gives $3\times5=15$ crops and $48-15=33$ sprays outside the field.
+
+\subsection{Determining the maximum crop count}
+Consider the first block of Table~\ref{tab:trace}. Pressure nozzles are available, footprints must be disjoint and $N=0$. Thus $O=0$ and $B=W$. Each crop is watered at most once, so individual crop counts add. The first stage leaves the sprinkler count unrestricted and solves
+\begin{equation}
+\begin{aligned}
+ B_{\rm IP}^{*}=\max_x\quad &\sum_{a\in\A}b_ax_a\\
+ \text{subject to}\quad &\sum_{a:q\in F_a}x_a\le1 &&(q\in\U),\\
+ &x_a\in\{0,1\} &&(a\in\A).
+\end{aligned}\label{eq:first}
+\end{equation}
+
+Each column represents one candidate. Each row prevents two footprints from sharing a tile. The example above contributes 15 to the objective and 49 nonzeros to the constraint matrix, since even tiles outside the field can cause conflicts. The full matrix has 1,649 rows, 3,836 columns and 90,216 nonzeros.
+
+Replacing the binary restrictions in~\eqref{eq:first} by $0\le x_a\le1$ gives a linear programming (LP) relaxation. Every integer placement remains feasible, so the LP optimum bounds the integer maximum from above. HiGHS~\cite{highs,solver} returns $B_{\rm LP}^{*}=762$. In this instance all variable values are zero or one within tolerance. We verify that the selected footprints are disjoint and sum their $b_a$ values to obtain 762 crops. Thus
+\begin{equation}
+ 762\le B_{\rm IP}^{*}\le B_{\rm LP}^{*}=762.
+ \label{eq:firstbound}
+\end{equation}
+The placement attains the upper bound. Section~\ref{sec:proof} proves the same result independently using integer tile weights.
+
+\subsection{Optimizing subsequent objectives}
+The second stage adds $\sum_a b_ax_a=762$ and minimizes $m=\sum_a x_a$ under 1,650 constraints. Individual types and locations can change as long as the number of crops remains optimal. After obtaining $m^*=24$, the third stage adds $\sum_a x_a=24$ and minimizes $L=\sum_a(c_a-b_a)x_a$. This gives $L^*=302$. The LP returned an integral solution at each stage.
+\input{tables/trace}
+
+In general, let $X$ collect the variables and negate the objectives to be minimized. Stage $j$ then maximizes $\mathbf c_j^\top X$. If any LP variable differs from its nearest integer by more than $10^{-7}$, we impose binary restrictions and invoke the mixed-integer programming (MIP) solver with zero absolute and relative gap tolerances. We recompute the scores from the selected sprinklers and soil positions, check previous equalities and fix the new optimum $f_j$.
+
+The lower block of Table~\ref{tab:trace} prioritizes cost. With $B=762$, the LP gives a minimum cost of 171 points but some variables are fractional. This alone does not establish that a placement costs 171 points. The integer solver finds one at precisely that cost. Fixing $K=171$ then requires at least 28 devices. Fixing $m=24$ first would exclude every cost optimum.
+
+\subsection{Soil and overlapping footprints}
+For $N>0$ in the disjoint model we add a soil option at each tillable tile. It occupies just that tile, adds one crop and contributes neither a sprinkler nor any wasted sprays. One extra constraint limits the total number of doses.
+
+When footprints overlap, summing $b_a$ counts a crop twice if two sprinklers water it. Treat each dose as a singleton footprint and allow at most one sprinkler or dose centered at a site. Introduce $0\le v_q\le1$ with $v_q\le d_q+z_q$ and set $z_q=0$ off $T$. First maximize $B$, then minimize $O'$, where
+\begin{align}
+ B&=\sum_q t_qv_q-\sum_a t_{p_a}x_a,\nonumber\\
+ O'&=\sum_a |F_a|x_a+r-\sum_qv_q.\label{eq:union}
+\end{align}
+Maximizing $B$ sets $v_q=1$ at every covered tillable tile. Minimizing $O'$ does the same for the remaining covered tiles. Removing a dose under a sprinkler footprint would preserve $B$ and reduce $O'$. Thus $O'=O$ at the second optimum. Fixing both scores preserves exact coverage in subsequent stages. Since $L=C+r-B$, the last linear objective minimizes $C+r$.
+
+\subsection{Filtering candidates using LP duals}
+Previous stages fix scores but may leave multiple placements. To reduce the search for maximum alignment, we test whether a choice would force a previous score below its optimum.
+
+At stage $j$ write $c=\mathbf c_j$ and express the constraints as $MX\le b$, $EX=f$ and $X\ge0$, where $EX=f$ fixes previous optima. Section~\ref{sec:cert} constructs integer multipliers $u\ge0,v$ and an integer scale $s>0$ such that $\alpha=M^\top u+E^\top v-sc\ge0$. For any placement attaining $f_j$, the difference between the scaled bound and the scaled optimum is
+\begin{align}
+ \delta&=b^\top u+f^\top v-sf_j\nonumber\\
+       &=u^\top(b-MX)+\alpha^\top X.\label{eq:filter}
+\end{align}
+Each term is nonnegative. Selecting candidate $i$ contributes $\alpha_i$, so $\alpha_i>\delta$ forces $X_i=0$. Similarly, $u_\ell>\delta$ forces row $\ell$ to have zero integer slack. In~\eqref{eq:pack} this means the corresponding tile must be covered.
+
+For the crop stage $s=10^7$ and $\delta=7620000140-762s=140$. Pressurized sprinklers at $(72,42)$ and $(72,43)$ individually water 15 and 19 crops, with $\alpha_i$ equal to 7 and 1,529,013. The latter waters four more crops in isolation but would prevent the field from reaching 762. The former survives this test.
+
+The last two columns of Table~\ref{tab:trace} show cumulative filtering for alignment. Each linear solve still uses all 3,836 candidates. If a bound requires separate branches, we consider only branches that could attain $f_j$. Eligible choices form their union. Mandatory tiles form their intersection.
+
+\subsection{Depth-first search for maximum alignment}
+Choose an uncovered mandatory tile with the fewest eligible options. Backtrack if it has none. Otherwise, branch $i$ selects option $i$ in a fixed ordering and excludes earlier options for this tile. Even with overlap, each placement belongs to exactly one branch, determined by its first selected option.
+
+Placing a device excludes conflicting options. Add the number of existing devices of its type in the same row or column to $A$. This counts each pair exactly once, when the second device is placed. Restore the state on backtracking.
+
+We can also reject partial placements using the remaining spray capacity. Suppose $n$ devices are still needed and at most $h$ more doses are available. With current capacity $C_0$ and soil use $r_0$, the remaining requirement is $Q=B^*+L^*-C_0-r_0$. Every sprinkler capacity is a multiple of four, and the largest is $c_{\max}$. Hence
+\begin{equation}
+ 4n\le Q\le c_{\max}n+h,\qquad Q\bmod4\le h .\label{eq:prune}
+\end{equation}
+When $n=0$, we need exactly $Q$ more doses. Given $a$ eligible soil sites and all other objectives satisfied, there are $\binom aQ$ placements with the same alignment.
+
+After covering all mandatory tiles, examine subsets of the remaining choices. Distinct soil positions count separately. For the upper block of Table~\ref{tab:trace}, 308 candidates remain and 803 tiles require coverage, including tiles outside the field. The search visits 47 nodes and finds three placements wasting 302 sprays, with alignment scores 44, 46 and 47.

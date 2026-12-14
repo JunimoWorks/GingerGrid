@@ -2,7 +2,7 @@
 
 ## 论文格式
 
-中英文稿按 [DAC 2027 研究论文要求](https://dac.com/2027/program/research-manuscript-submissions)排版。项目随附 Michael Shell 编写的 IEEEtran.cls 1.8b 和 IEEEtran.bst 1.14，两个文件均未修改。[CTAN 发行包](https://mirrors.ctan.org/macros/latex/contrib/IEEEtran.zip)保存在 [vendor/IEEEtran.zip](vendor/IEEEtran.zip)，内含使用说明、示例和 [LaTeX Project Public License](https://www.latex-project.org/lppl/) 许可信息。
+中英文论文采用 IEEE 会议论文双栏格式，纸张为美国 Letter，正文字号为 10 磅。项目随附 Michael Shell 编写的 IEEEtran.cls 1.8b 和 IEEEtran.bst 1.14，两个文件均未修改。[CTAN 发行包](https://mirrors.ctan.org/macros/latex/contrib/IEEEtran.zip)保存在 [vendor/IEEEtran.zip](vendor/IEEEtran.zip)，内含使用说明、示例和 [LaTeX Project Public License](https://www.latex-project.org/lppl/) 许可信息。
 
 ## 正文和插图字体
 
@@ -12,8 +12,8 @@
 
 ## 数据和引用
 
-表 I 与项目的[主农田地图](../data/main.json)使用相同的地形。输入根据 Stardew Planner 数据生成，适用 [Apache 2.0 许可](../third_party/planner-LICENSE.txt)。[地形说明](../docs/TERRAIN.md)列出了地图版本和农田边界的确定方法。
+表 I 列出了 GingerGrid 主农田地图 `data/main.json` 中的坐标。地图根据 Stardew Planner 数据生成，适用 Apache 2.0 许可。独立论文包在 `supplement/third_party/planner-LICENSE.txt` 中附有许可原文。完整项目中的 `docs/TERRAIN.md` 说明了地图版本和农田边界的确定方法。
 
 [参考文献](references.bib)收录了游戏资料、两份玩家布局、优化方法和求解器文献。两篇小红书笔记的引文保留作者与原文链接，方括号中的英文为内容说明。论文表格和插图使用项目自身计算的结果。
 
-实验使用 [HiGHS 1.12.0](../third_party/HiGHS-LICENSE.txt) 和 [nlohmann/json 3.12.0](../third_party/nlohmann/LICENSE.MIT)。项目所用其他资料与软件的授权见[来源与许可](../THIRD_PARTY.md)。
+实验使用 HiGHS 1.12.0（项目中的 `third_party/HiGHS-LICENSE.txt`）和 nlohmann/json 3.12.0（项目中的 `third_party/nlohmann/LICENSE.MIT`）。项目所用其他资料与软件的授权见来源与许可（项目中的 `THIRD_PARTY.md`）。

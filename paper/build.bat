@@ -4,10 +4,12 @@ pushd "%~dp0" || exit /b 1
 where xelatex >nul 2>&1 || goto :missing
 where bibtex >nul 2>&1 || goto :missing
 if not exist build mkdir build
+if not "%~2"=="" goto :usage
 if "%~1"=="" goto :both
 if /I "%~1"=="all" goto :both
 if /I "%~1"=="en" goto :en
 if /I "%~1"=="zh" goto :zh
+:usage
 echo Usage: build.bat [all^|en^|zh]
 goto :failure
 :both

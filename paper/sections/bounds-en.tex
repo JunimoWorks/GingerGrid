@@ -1,0 +1,71 @@
+\section{Verifying Optimality by Linear Programming Duality}\label{sec:cert}
+Section~\ref{sec:proof} uses the geometry of the main field to bound the crop count under two overlap policies. Changes in equipment cost or soil supply also require bounds on device count, cost and waste. We now give a verification method for all linear stages.
+
+\subsection{Bounding an objective by weighting constraints}
+In~\eqref{eq:first}, give each tile constraint a nonnegative multiplier $\omega_q$ and add the weighted inequalities. If $\sum_{q\in F_a}\omega_q\ge b_a$ holds for each candidate, then
+\begin{equation}
+ \sum_a b_ax_a\le\sum_q \omega_q\sum_{a:q\in F_a}x_a
+ \le\sum_q \omega_q.\label{eq:weighted}
+\end{equation}
+Checking one coefficient per candidate establishes an upper bound valid for every placement. For example, set $\omega_q=t_q-h_0(q)$. By~\eqref{eq:mark} these multipliers are nonnegative and $\sum_{q\in F_a}\omega_q\ge |F_a\cap T|-t_{p_a}=b_a$. They sum to $777-15=762$. The geometric proof in Section~\ref{sec:proof} thus provides a feasible dual solution for the first stage.
+
+For a general stage use the notation of~\eqref{eq:filter}. Weight the inequalities $MX\le b$ by $u\ge0$ and the equalities $EX=f$ by unrestricted $v$. For integer multipliers and a positive integer scale $s$ satisfying
+\begin{equation}
+ M^\top u+E^\top v\ge sc,\qquad u\ge0,\label{eq:dual}
+\end{equation}
+nonnegativity of $X$ gives
+\[
+ sc^\top X\le u^\top MX+v^\top EX\le b^\top u+f^\top v.
+\]
+This yields the numerator in~\eqref{eq:filter}. Minimizing the bound over real multipliers gives the LP dual problem.
+
+\subsection{Verifying integer optima}
+Crop counts, sprinkler counts, cost points and spray counts are integers. Under overlap, the coverage variables in~\eqref{eq:union} can also be chosen binary at optimality. Hence
+\begin{equation}
+ c^\top X\le\left\lfloor\frac{b^\top u+f^\top v}{s}\right\rfloor .
+ \label{eq:floor}
+\end{equation}
+A layout attaining this bound proves integer optimality at the current stage.
+\input{tables/dual}
+
+To avoid floating-point error in verification, we multiply the LP dual solution by $s=10^7$, round to integers and set negative inequality multipliers to zero. For any deficient column of~\eqref{eq:dual}, increase the multiplier of a constraint with coefficient one in that column and nonnegative coefficients elsewhere. This cannot invalidate previous inequalities. An independent verifier rebuilds the columns from the terrain and checks coefficients, bounds and placements using integer arithmetic~\cite{vipr}.
+
+For disjoint footprints with pressure nozzles, the corrected multipliers in Table~\ref{tab:dual} yield
+\[
+ B\le\left\lfloor7620000140/10^7\right\rfloor=762.
+\]
+The corrected bound slightly exceeds the original LP value of 762 but remains strictly below 763. Fixing $B=762$ and maximizing $-m$ gives
+\[
+ -m\le\left\lfloor-239999924/10^7\right\rfloor=-24.
+\]
+Thus at least 24 sprinklers are necessary. Table~\ref{tab:coords} attains both bounds.
+
+\subsection{When rounding the LP bound is insufficient}
+If the rounded upper bound exceeds the best feasible value, the current multipliers cannot rule out a better integer solution. Split the feasible set by a device count, the number of doses or a binary choice. For the chosen integer expression $g^\top X$ and an integer $k$, impose
+\[
+ g^\top X\le k\qquad\text{or}\qquad g^\top X\ge k+1.
+\]
+Every integer placement lies in exactly one branch. Recompute the bound on each branch and split again where needed. If every leaf bound is at most the attained value, no better solution exists. For example, without pressure, with $N=5$ and cost priority, the initial bound allows a cost of 207. Checking ten leaves raises the minimum to 208, attained in Table~\ref{tab:soil}.
+
+\subsection{Verifying optima across soil limits}
+\label{sec:soilbound}
+When only the soil limit changes from $N_0$ to $N$, with the same equipment and previously fixed objective values, only the right-hand side of $\sum_qz_q\le N$ changes. Let $U_0$ be the original numerator and $\lambda$ the integer multiplier of this constraint. The same multipliers satisfy~\eqref{eq:dual} since the columns are unchanged. For $0\le N\le|T|$,
+\begin{equation}
+ c^\top X\le\left\lfloor
+ \frac{U_0+(N-N_0)\lambda}{10^7}\right\rfloor .
+ \label{eq:limit}
+\end{equation}
+At $N=0$ all $z_q$ are zero. Limits exceeding $|T|$ can be capped at $|T|$.
+
+\begin{theorem}\label{thm:soil}
+For disjoint footprints with pressure, the maximum is 762 crops for limits of zero to two doses and 763 for limits of three to nine. Growing 763 crops with at most 24 devices requires at least five doses. Without pressure, 750 crops require at least four doses.
+\end{theorem}
+\pf With pressure and $N_0=3$, maximizing $B$ gives $U_0=7630000055$ and $\lambda=3022846$. At $N=2$,~\eqref{eq:limit} gives
+\[
+ B\le\left\lfloor(7630000055-3022846)/10^7\right\rfloor=762.
+\]
+The layout without soil already attains this value. At $N_0=5$, we obtain $U_0=7632857255$ and $\lambda=1428571$. Even at $N=9$, the numerator is only 7638571539, excluding 764 crops. Figure~\ref{fig:soil} attains 763 with three doses. Increasing the limit preserves all earlier feasible placements, proving both intervals.
+
+Now fix $B=763$ and maximize $-m$. At $N_0=5$ we have $U_0=-239999585$ and $\lambda=5000000$. With only four doses, $-m\le\lfloor-244999585/10^7\rfloor=-25$. Table~\ref{tab:soil} gives a 24-device layout with five doses.
+
+For the three standard types and $N=3$, the numerator is 7497500127, giving an upper bound of 749 crops. The cost optimum in Table~\ref{tab:soil} using four doses attains 750, establishing necessity and sufficiency.\eproof

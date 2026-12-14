@@ -27,8 +27,11 @@ for row in parsed('marks'):
         h[i].extend((x,y,1)for x in numbers(row[2*i+1]))
 for i,k in enumerate(load(BASE/'marks4.json')):
  require(Counter(map(tuple,k))==Counter(h[i]), "signed weights differ")
-t={(x,int(y),dict(P='pressure_iridium',I='iridium',Q='quality')[c]) for y,c,xs in parsed('coords') for x in numbers(xs)}
+t={(x,int(y),dict(P='pressure_iridium',I='iridium',Q='quality')[c]) for y,c,xs,_ in parsed('coords') for x in numbers(xs)}
 results=PLANS
+for y,_,_,total in parsed('coords'):
+    devices = load(results/'main-pressure.json')['placements']
+    require(sum(s['waters'] for s in devices if s['y']==int(y))==int(total), 'row yield differs')
 require(t=={(p['x'],p['y'],p['kind'])for p in load(results/'main-pressure.json')['placements']},"coordinates differ")
 def ranking(plan):
     verify(plan,strict=True)

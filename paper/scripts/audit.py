@@ -7,16 +7,10 @@ from collections import Counter
 from pathlib import Path
 import hashlib
 import json
-import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[2] / 'tools'))
+from inputs import PAPER, ROOT, MAPS, BASE, PLANS
 from check import verify, load, require
 from baseline import paper_plan
 
-PAPER = Path(__file__).resolve().parents[1]
-ROOT = PAPER.parent
-MAPS = ROOT/'data'
-BASE = ROOT/'results'/'verification'
-PLANS = ROOT/'results'/'plans'
 KIND = {4:'basic',8:'quality',24:'iridium',48:'pressure_iridium'}
 TARGETS = {3:(749,43,251),4:(762,24,302)}
 # Fixed problem definitions. SHA values are independent of line endings.
