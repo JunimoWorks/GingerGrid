@@ -1,0 +1,9 @@
+{
+  "Name": "GingerGrid Island Survey",
+  "Author": "GingerGrid",
+  "Version": "1.0.0",
+  "Description": "Read-only IslandWest field and sprinkler-site snapshot for GingerGrid.",
+  "UniqueID": "GingerGrid.IslandSurvey",
+  "EntryDll": "IslandSurvey.dll",
+  "MinimumApiVersion": "4.0.0"
+}

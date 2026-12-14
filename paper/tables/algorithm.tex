@@ -1,0 +1,27 @@
+\begin{figure}[!t]
+\small
+\hrule\smallskip
+\textbf{\lang{Algorithm 1. Enumerate all tight packings}{算法 1. 枚举所有同时取等号的布局}}\par
+\smallskip\hrule\smallskip
+\begin{tabular}{@{}r@{\quad}l@{}}
+1 & $\A\gets\{a:h_j(F_a)=t_{p_a}+j,\ j=0,1\}$\\
+2 & $M\gets\{q:\exists j,\ t_q>h_j(q)\}$\\
+3 & \textbf{\lang{repeat}{重复}}\\
+4 & \quad $E\gets\varnothing,\quad M'\gets M$\\
+5 & \quad \textbf{\lang{for each}{遍历}} $q\in M$\\
+6 & \qquad $D_q\gets\{a\in\A:q\in F_a\}$\\
+7 & \qquad \textbf{\lang{if}{若}} $D_q=\varnothing$ \textbf{\lang{return}{返回}} $\varnothing$\\
+8 & \qquad $I_q\gets\bigcap_{a\in D_q} F_a,\quad M'\gets M'\cup I_q$\\
+9 & \qquad $E\gets E\cup\{a\in\A\setminus D_q:F_a\cap I_q\ne\varnothing\}$\\
+10 & \quad $(\A,M)\gets(\A\setminus E,M')$\\
+11 & \textbf{\lang{until}{直到}} \lang{neither set changes}{两个集合都不再改变}\\
+12 & $\mathrm{Visit}(\A,M,\varnothing)$\\[2pt]
+13 & \textbf{\lang{procedure}{过程}} $\mathrm{Visit}(A,R,S)$\\
+14 & \quad \textbf{\lang{if}{若}} $R=\varnothing$ \textbf{\lang{emit}{输出}} $S$ \lang{and return}{并返回}\\
+15 & \quad $q\gets\arg\min_{r\in R}|\{a\in A:r\in F_a\}|$\\
+16 & \quad \textbf{\lang{for each}{遍历}} $a\in A$ \lang{with}{满足} $q\in F_a$\\
+17 & \qquad $A'\gets\{b\in A:F_b\cap F_a=\varnothing\}$\\
+18 & \qquad $\mathrm{Visit}(A',R\setminus F_a,S\cup\{a\})$\\
+\end{tabular}
+\smallskip\hrule
+\end{figure}

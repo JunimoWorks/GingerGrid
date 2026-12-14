@@ -1,0 +1,50 @@
+% Shared IEEE conference setup. Compile each entry with XeLaTeX and BibTeX.
+\usepackage{amsmath,amssymb,booktabs,graphicx,cite,url}
+\usepackage[no-math]{fontspec}
+\setmainfont{texgyretermes-regular.otf}[
+  BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,
+  BoldItalicFont=texgyretermes-bolditalic.otf,Ligatures=TeX]
+\usepackage{xeCJK}
+  % Use bundled static TrueType fonts so viewers need no external CJK maps.
+  \setCJKmainfont{GingerSong-Regular.ttf}[
+    Path=fonts/, BoldFont=GingerSong-Bold.ttf, ItalicFont=GingerSong-Regular.ttf,
+    BoldItalicFont=GingerSong-Bold.ttf,SmallCapsFont=GingerSong-Regular.ttf]
+  \setCJKsansfont{GingerSong-Regular.ttf}[Path=fonts/,BoldFont=GingerSong-Bold.ttf]
+  \setCJKmonofont{GingerSong-Regular.ttf}[Path=fonts/,BoldFont=GingerSong-Bold.ttf]
+\ifChinese
+  \renewcommand{\abstractname}{摘要}
+  \renewcommand{\IEEEkeywordsname}{关键词}
+  \renewcommand{\refname}{参考文献}
+  \renewcommand{\figurename}{图}
+  \renewcommand{\tablename}{表}
+  \newcommand{\lang}[2]{#2}
+\else
+  \newcommand{\lang}[2]{#1}
+\fi
+\usepackage[hidelinks,unicode,pdfauthor={},pdfsubject={Discrete placement and integer optimization}]{hyperref}
+\urlstyle{same}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\makeatother
+\newtheorem{theorem}{\lang{Theorem}{定理}}
+\newtheorem{lemma}{\lang{Lemma}{引理}}
+\newcommand{\fig}[3]{\begin{figure}[!t]\centering
+  \includegraphics[width=\columnwidth]{figures/#1.pdf}
+  \caption{\lang{#2}{#3}}\label{fig:#1}\end{figure}}
+\newcommand{\bg}{\mathbf{1}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\eproof}{\hfill\ensuremath{\square}\par}
+\newcommand{\pf}{\noindent\textit{\lang{Proof.}{证明。}}\enspace}
+\newcommand{\printrefs}{\clearpage
+  \begingroup
+  \IEEEtriggeratref{12}
+  \bibliographystyle{IEEEtran}
+  \bibliography{references}
+  \endgroup}
+\newcommand{\startpaper}[1]{\title{#1}
+  \hypersetup{pdftitle={\lang{Toward Optimal Placement of Sprinklers on Ginger Island}{面向姜岛农场的洒水器最优布局}}}
+  \author{\lang{Anonymous Authors}{匿名作者}}
+  \maketitle}

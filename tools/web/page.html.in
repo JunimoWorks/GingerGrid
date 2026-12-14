@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16594b">
+<title>姜岛农场布局 · GingerGrid</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="identity">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#14594b"/>
+        <path d="M19 26c0-8-2-13-12-13 0 8 4 12 12 13" fill="#a7dda9"/>
+        <path d="M21 22c8 0 12-5 12-15-10 0-14 6-12 15Z" fill="#ffdd83"/>
+        <path d="M20 31v-9l6-7M20 25l-6-5" stroke="#fcf9ec" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M11 32h18" stroke="#fcf9ec" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+      <b>GingerGrid</b><h1>姜岛农场布局</h1>
+    </div>
+    <nav id="tabs" aria-label="页面">
+      <button id="home" data-page="home">农场规划</button>
+      <button id="compare" data-page="compare">方案对比</button>
+      <button id="research" data-page="research">研究结果</button>
+    </nav>
+    <div class="actions">
+      <button id="guide" class="plain" aria-label="怎么看图"><i data-icon="help"></i><span>怎么看图</span></button>
+      <button id="save" class="primary"><i data-icon="download"></i>导出<span>布局</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>请启用浏览器的 JavaScript 功能，或打开项目中的 results/figures 查看布局图。</noscript>
+  <section id="overview" hidden></section>
+  <div id="planner">
+    <section id="controls" class="filters" aria-label="选择农场布局">
+      <button class="switch" id="pressure" role="switch" aria-checked="true"><span class="lever"></span>使用加压喷头</button>
+      <button class="switch" id="overlap" role="switch" aria-checked="false"><span class="lever"></span>允许洒水范围重叠</button>
+      <div class="soil-options">
+        <button class="switch" id="soil" role="switch" aria-checked="false"><span class="lever"></span>顶级保湿土壤</button>
+        <div id="limits" class="segments" role="group" aria-label="土壤用量上限" hidden>
+          <button data-cap="3">最多 3 块</button><button data-cap="5">最多 5 块</button>
+        </div>
+      </div>
+      <div class="segments" role="group" aria-label="优化目标" id="goal">
+        <button id="count" aria-pressed="true">台数最少</button><button id="cost" aria-pressed="false">成本最低</button>
+      </div>
+      <button class="plain" id="more">更多设置<i data-icon="tune"></i></button>
+    </section>
+    <div class="context" id="context" hidden><b id="scope"></b><button class="link" id="return"></button></div>
+    <div id="notice" role="status" hidden></div>
+    <section id="metrics" aria-label="当前布局的结果" aria-live="polite"><div id="numbers"></div><button id="details">详细统计<i data-icon="right"></i></button></section>
+    <div class="workspace">
+      <section class="panel farm" aria-label="农场布局图">
+        <div class="layout-row">
+          <div class="layouts"><h2 id="layout-title"></h2><div id="choices" role="group" aria-label="选择布局"></div>
+            <div class="stepper" id="stepper" hidden><button id="prev" aria-label="上一种布局"><i data-icon="left"></i></button><select id="variant" aria-label="布局编号"></select><button id="next" aria-label="下一种布局"><i data-icon="right"></i></button></div>
+          </div>
+          <button id="locate" title="放大查看农舍门前的三格" class="link"><i data-icon="house"></i><span id="door-status"></span></button>
+        </div>
+        <div class="align-row">
+          <button class="link" id="pairs" aria-label="查看横向和纵向对齐的计算方法"></button>
+          <span id="tie-note"></span><button id="earlier" class="link" hidden></button>
+        </div>
+      <div class="maphead">
+        <div class="legend" id="legend"></div>
+        <div class="zoom"><button id="minus" aria-label="缩小"><i data-icon="minus"></i></button><button id="fit" title="显示整张地图">全图</button><button id="plus" aria-label="放大"><i data-icon="plus"></i></button></div>
+      </div>
+      <div id="viewport" tabindex="0" aria-label="农场，放大后可滚动查看"><div id="map"></div></div>
+      <div class="mapfoot"><i data-icon="pin"></i><span id="hint"></span></div>
+    </section>
+    <aside class="panel checklist">
+      <div class="supplies">
+        <div class="sectiontitle"><h2>需要准备</h2><button id="prices" class="link">成本明细</button></div>
+        <div id="stock"></div>
+        <div id="soil-info" hidden></div>
+      </div>
+      <div class="checks">
+        <div class="sectiontitle"><h2>摆放清单</h2><span id="done" aria-live="polite"></span></div>
+        <progress id="progress" value="0" max="1"></progress>
+        <div class="listcontrols"><select id="filter" aria-label="筛选摆放清单"></select><button id="reset" class="link">清空勾选</button></div>
+      </div>
+      <div id="items" aria-label="逐项勾选已完成的位置"></div>
+      <small id="storage"></small>
+    </aside>
+  </div>
+  <footer><span id="description"></span><span>GingerGrid 1.6.2</span></footer>
+  </div>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+  <div id="dialog-body"></div>
+</dialog>
+<script type="application/json" id="dataset"><!--DATA--></script>
+<script>
+/*APP*/
+</script>
+</body></html>

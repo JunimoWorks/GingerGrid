@@ -1,0 +1,7 @@
+/build*/
+/sources/
+__pycache__/
+*.pyc
+/extras/IslandSurvey/bin/
+/extras/IslandSurvey/obj/
+/work/
